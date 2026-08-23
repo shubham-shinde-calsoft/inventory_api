@@ -22,7 +22,6 @@ SAMPLE_DETAILS = [
     "Consolidated shipment, 3 pallets",
 ]
 
-
 def create_schema(conn):
     conn.execute("""
         CREATE TABLE IF NOT EXISTS Inventory (
@@ -39,7 +38,6 @@ def create_schema(conn):
             FOREIGN KEY (inventory_id) REFERENCES Inventory (id)
         )
     """)
-
 
 def seed_data(conn, num_inventory_rows=60):
     cur = conn.execute("SELECT COUNT(*) FROM Inventory")
@@ -71,7 +69,6 @@ def seed_data(conn, num_inventory_rows=60):
 
     conn.commit()
     print(f"Inserted {num_inventory_rows} Inventory rows with related InventoryDetails into {DB_NAME}")
-
 
 if __name__ == "__main__":
     conn = sqlite3.connect(DB_NAME)

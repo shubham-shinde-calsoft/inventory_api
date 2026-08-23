@@ -18,18 +18,11 @@ def get_db_connection():
     conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
     return conn
-
-
-# ---------------------------------------------------------------------------
-# 1. Models - plain data holders, no logic, mirror the two tables
-# ---------------------------------------------------------------------------
-
 @dataclass
 class Inventory:
     id: int
     purchase_dt: str
     cost: float
-
 
 @dataclass
 class InventoryDetail:
@@ -37,18 +30,12 @@ class InventoryDetail:
     inventory_id: int
     inventory_details: str
 
-
 @dataclass
 class InventoryWithDetails:
     inventory_id: int
     purchase_dt: str
     cost: float
     details: List[str] = field(default_factory=list)
-
-
-# ---------------------------------------------------------------------------
-# 2. Repository - the only class that talks SQL
-# ---------------------------------------------------------------------------
 
 class InventoryRepository:
     def __init__(self, db_connection):
@@ -67,14 +54,8 @@ class InventoryRepository:
         """
         return self.conn.execute(query, (start_date, end_date)).fetchall()
 
-
-# ---------------------------------------------------------------------------
-# 3. Service - business logic: validation + shaping the response
-# ---------------------------------------------------------------------------
-
 class InvalidDateRangeError(ValueError):
     pass
-
 
 class InventoryService:
     def __init__(self, repository: InventoryRepository):
@@ -116,17 +97,10 @@ class InventoryService:
                 grouped[inv_id].details.append(row["inventory_details"])
         return list(grouped.values())
 
-
-# ---------------------------------------------------------------------------
-# 4. Controller - thin Flask layer: parse request, call service, format response
-# ---------------------------------------------------------------------------
-
 inventory_bp = Blueprint("inventory", __name__)
-
 
 def _build_service() -> InventoryService:
     return InventoryService(InventoryRepository(get_db_connection()))
-
 
 @inventory_bp.route("/v1/inventory/details", methods=["GET"])
 def getInventoryDetails():
@@ -154,7 +128,6 @@ def getInventoryDetails():
         ],
     })
 
-
 @inventory_bp.route("/", methods=["GET"])
 def home():
     return jsonify({
@@ -162,12 +135,10 @@ def home():
         "usage": "/v1/inventory/details?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD"
     })
 
-
 def create_app() -> Flask:
     app = Flask(__name__)
     app.register_blueprint(inventory_bp)
     return app
-
 
 app = create_app()
 
